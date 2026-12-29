@@ -1,0 +1,28 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "SSX on Tour",
+  "wikidata": "Q3142187",
+  "system": "PS2",
+  "type": "recomp",
+  "original": {
+    "region": "USA",
+    "serial": "SLUS-21278",
+    "sha1": "d48b75458e72bc305953bcde6bfe50f0f9aa3278",
+    "crc32": "19c19f42",
+    "size": 4698341376
+  },
+  "project": "SSX on Tour, PC recompilation",
+  "status": "in-progress",
+  "targets": ["Windows"],
+  "toolchain": "ps2-native-recomp",
+  "approach": "Static recompilation of the PS2 program to C++, with PC code for the PS2 hardware and PCSX2's renderer",
+  "maintainers": [
+    { "name": "Djassie18698", "link": "https://github.com/Djassie18698" }
+  ],
+  "launchers": [{ "path": "recomplauncher.json", "format": "recomplauncher" }],
+  "help": [
+    "Playing the Tour by hand past the first events and reporting what breaks",
+    "Checking the sound by ear and play with a real controller"
+  ],
+  "notes": "Public Windows builds are on the releases page. Menus, Quick Play, the first Tour race, two-player split screen, Extras and saving work, in true 16:9 and at 60 pictures per second in races. Checked with scripted runs only: later Tour events and the ending have not been reached. You need your own disc image; the repository holds no game data."
+}
