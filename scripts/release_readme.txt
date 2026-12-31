@@ -17,6 +17,6 @@ Source and license
 This program is under the GNU GPL, version 3 (LICENSE.txt); parts of others are named in the folder licenses. It was built from
   @REPO@/tree/@COMMIT@
 with scripts/make_release.sh. The game's code in it was translated from the disc by the recompiler in that source. To build it
-yourself from your own disc image, download that source and run: bash scripts/make_release.sh v0.2.0 <your disc image>
+yourself from your own disc image, download that source and run: bash scripts/make_release.sh v0.2.1 <your disc image>
 
 This is a fan project. It is not made or approved by the owners of the game.
