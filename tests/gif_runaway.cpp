@@ -136,6 +136,39 @@ int main() {
     ps2::gif::reset();
     check((ps2::gif::read(0x10003020u) & 0xE00u) == 0u, "gif::reset clears pending PATH3 busy window");
 
+    // PATH3 data held back by VIF1's mask: every drop of the mask lets exactly one packet through, in the order they came, also when new
+    // data arrives in between, and the rest goes out once VIF1 is idle with the mask down. Each packet sets FRAME_1 to its number.
+    const auto numbered = [](std::uint64_t first, unsigned count) {
+        std::vector<std::uint8_t> packets(count * 32);
+        for (unsigned i = 0; i < count; ++i) {
+            const std::uint64_t words[4] = {tag(1, true, 1), 0xE, first + i, 0x4C};
+            std::memcpy(packets.data() + i * 32, words, 32);
+        }
+        return packets;
+    };
+    const auto frame = [] { return ps2::gs::g_state.ctx[0].frame; };
+    ps2::gif::set_path3_masked(true);
+    const std::uint64_t untouched = frame();
+    std::vector<std::uint8_t> held = numbered(1, 8);
+    ps2::gif::transfer(3, held.data(), 16);
+    check(frame() == untouched, "a masked PATH3 sends nothing");
+    std::uint64_t sent = 0, came = 8;
+    bool one_each = true;
+    for (int i = 0; i < 200; ++i) {
+        ps2::gif::set_path3_masked(false);
+        ps2::gif::set_path3_masked(true);
+        one_each = one_each && frame() == ++sent;
+        if (i % 3 == 0) {  // more data behind what waits
+            held = numbered(came + 1, 4);
+            ps2::gif::transfer(3, held.data(), 8);
+            came += 4;
+        }
+    }
+    check(one_each, "each drop of the mask lets one held packet through, in order");
+    ps2::gif::set_path3_masked(false);
+    ps2::gif::vif1_idle();
+    check(frame() == came, "the rest of the held packets goes out when VIF1 is idle and the mask is down");
+
     if (failed) { std::fprintf(stderr, "%d checks failed\n", failed); return 1; }
     std::puts("gif runaway: all checks passed");
     return 0;

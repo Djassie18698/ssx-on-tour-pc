@@ -2323,30 +2323,39 @@ WaitLog &waits() {  // made on first use, not when the program loads, so switche
 
 // PS2_FRAME_LOG=<file>: one line per emulated frame, to find what happens when a scene suddenly gets slow (docs/speed.md, the arena).
 // Columns: frame number, milliseconds since the previous frame, CPU milliseconds all the threads used meanwhile, milliseconds the emulation
-// thread waited for the window thread and for the sound, shapes drawn, vector programs run by the slow interpreter, sound queued (ms).
+// thread waited for the window thread and for the sound, shapes drawn, vector programs run by the slow interpreter, sound queued (ms),
+// new pictures the game showed (0 = the refresh repeats the one before: a missed picture), thousands of EE cycles the game had nothing to do,
+// milliseconds the vector-unit thread was busy (the picture is drawn when it is through: longer than a frame is slow motion).
 struct FrameLog {
     std::FILE *file = nullptr;
-    std::uint64_t last_counter = 0, last_prims = 0, last_interpreted = 0;
-    double last_cpu = 0;
+    std::uint64_t last_counter = 0, last_prims = 0, last_interpreted = 0, last_pictures = 0, last_idle = 0;
+    double last_cpu = 0, last_vu_idle = 0;
     FrameLog() {
         const std::string path = ps2::os::env("PS2_FRAME_LOG");
         if (!path.empty()) {
             file = ps2::os::open(path, "w");
-            if (file) std::fprintf(file, "frame wall_ms cpu_ms wait_window_ms wait_sound_ms shapes interpreted audio_ms\n");
+            if (file) std::fprintf(file, "frame wall_ms cpu_ms wait_window_ms wait_sound_ms shapes interpreted audio_ms pictures ee_idle_k vu_busy_ms\n");
         }
     }
     void frame(double wait_window_ms, double wait_sound_ms, double queued_ms) {
         const std::uint64_t now = SDL_GetPerformanceCounter();
         const double cpu = process_cpu_seconds();
         const std::uint64_t prims = ps2::primitives_drawn(), interpreted = ps2::vu1_interpreted_calls();
+        const std::uint64_t pictures = ps2::pictures_shown(), idle = ps2::ee_idle_cycles();
+        const double vu_idle = ps2::vu_thread_idle_ms();
         if (last_counter)
-            std::fprintf(file, "%llu %.2f %.2f %.2f %.2f %llu %llu %.0f\n", static_cast<unsigned long long>(ps2::frames_run()),
+            std::fprintf(file, "%llu %.2f %.2f %.2f %.2f %llu %llu %.0f %llu %llu %.2f\n", static_cast<unsigned long long>(ps2::frames_run()),
                          static_cast<double>(now - last_counter) * 1000.0 / static_cast<double>(SDL_GetPerformanceFrequency()), (cpu - last_cpu) * 1000.0,
-                         wait_window_ms, wait_sound_ms, static_cast<unsigned long long>(prims - last_prims), static_cast<unsigned long long>(interpreted - last_interpreted), queued_ms);
+                         wait_window_ms, wait_sound_ms, static_cast<unsigned long long>(prims - last_prims), static_cast<unsigned long long>(interpreted - last_interpreted), queued_ms,
+                         static_cast<unsigned long long>(pictures - last_pictures), static_cast<unsigned long long>((idle - last_idle) / 1000),
+                         static_cast<double>(now - last_counter) * 1000.0 / static_cast<double>(SDL_GetPerformanceFrequency()) - (vu_idle - last_vu_idle));
         last_counter = now;
         last_cpu = cpu;
         last_prims = prims;
         last_interpreted = interpreted;
+        last_pictures = pictures;
+        last_idle = idle;
+        last_vu_idle = vu_idle;
         if (ps2::frames_run() % 60 == 0) std::fflush(file);
     }
 };

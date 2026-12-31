@@ -25,6 +25,8 @@ Checked with scripted runs, not yet played through by hand:
 - Saving: a new memory card file starts formatted, and the game's autosave writes to it.
 - Races at 60 pictures per second instead of the PS2's 30 (the 60 FPS patch by MelA from PCSX2's patch collection is built in;
   the race clock and the sound keep their normal speed), 1x to 6x the PS2's resolution with PCSX2's renderer.
+- Races with other riders close by: they cost far less processor time than in v0.2.0, where they could slow the game down
+  (not in a release yet).
 
 ## What is not done or not checked
 

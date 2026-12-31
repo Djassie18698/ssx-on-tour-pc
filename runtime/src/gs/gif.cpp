@@ -300,6 +300,19 @@ struct Held {
     std::uint64_t left = 0;
     bool eop = false;
     std::vector<std::uint8_t> data;
+    // Bytes at the front of data that are out already. They stay there: a game that lets a few hundred packets a frame through one at a
+    // time (SSX on Tour, the textures of every rider on screen) would otherwise move all that still waits once per packet, which took
+    // the vector thread longer than all its vector programs.
+    std::size_t gone = 0;
+    bool empty() const { return gone == data.size(); }
+    void drop_gone() {
+        data.erase(data.begin(), data.begin() + static_cast<std::ptrdiff_t>(gone));
+        gone = 0;
+    }
+    void add(const std::uint8_t *bytes, std::size_t count) {
+        if (gone >= data.size() - gone) drop_gone();  // at most as much moved as went out since the last time
+        data.insert(data.end(), bytes, bytes + count);
+    }
 } g_held;
 
 bool hold_here() { return !gs::queue::vu_active() || gs::queue::role() == gs::queue::Role::Vu; }
@@ -376,16 +389,14 @@ std::uint32_t packet_length(const std::uint8_t *data, std::uint32_t qwc) {
 // Lets held data out while PATH3 may run; with only_one, just the next packet.
 void release(bool only_one) {
     Held &h = g_held;
-    std::size_t done = 0;
-    const std::uint32_t total = static_cast<std::uint32_t>(h.data.size() / 16);
-    while (done < total && (!h.masked || h.mid_packet)) {
-        const std::uint8_t *at = h.data.data() + done * 16;
-        const std::uint32_t n = packet_length(at, static_cast<std::uint32_t>(total - done));
+    while (!h.empty() && (!h.masked || h.mid_packet)) {
+        const std::uint8_t *at = h.data.data() + h.gone;
+        const std::uint32_t n = packet_length(at, static_cast<std::uint32_t>((h.data.size() - h.gone) / 16));
         out(3, at, n);
-        done += n;
+        h.gone += static_cast<std::size_t>(n) * 16;
         if (only_one && !h.mid_packet) break;
     }
-    h.data.erase(h.data.begin(), h.data.begin() + static_cast<std::ptrdiff_t>(done * 16));
+    if (h.empty()) h.drop_gone();
 }
 
 }
@@ -549,7 +560,7 @@ void transfer(int path, const std::uint8_t *data, std::uint32_t qwc) {
             release(false);
         }
         if ((path & 3) == 3) {
-            if (!h.data.empty() || (h.masked && !h.mid_packet) || h.left < qwc) {  // it would be held or cut: as bytes, then
+            if (!h.empty() || (h.masked && !h.mid_packet) || h.left < qwc) {  // it would be held or cut: as bytes, then
                 gs::TripTicket ticket;
                 std::memcpy(&ticket, data, sizeof ticket);
                 std::vector<std::uint8_t> bytes = gs::trip_fetch(ticket);
@@ -576,14 +587,14 @@ void transfer(int path, const std::uint8_t *data, std::uint32_t qwc) {
         out(path, data, qwc);
         return;
     }
-    if (h.data.empty() && (!h.masked || h.mid_packet)) {
+    if (h.empty() && (!h.masked || h.mid_packet)) {
         std::uint32_t done = 0;
         while (done < qwc && (!h.masked || h.mid_packet)) done += packet_length(data + static_cast<std::size_t>(done) * 16, qwc - done);
         out(3, data, done);
         data += static_cast<std::size_t>(done) * 16;
         qwc -= done;
     }
-    h.data.insert(h.data.end(), data, data + static_cast<std::size_t>(qwc) * 16);
+    h.add(data, static_cast<std::size_t>(qwc) * 16);
 }
 
 void transfer_ticket(int path, const gs::TripTicket &ticket, std::uint32_t qwc) {
@@ -728,9 +739,9 @@ void set_path3_masked(bool masked) {
     h.masked = masked;
     // The packet that starts as the mask drops gets through even if the mask goes straight
     // back up; the rest waits for more GIF traffic or for VIF1 to go idle with it still down.
-    if (was && !masked && !h.data.empty()) {
+    if (was && !masked && !h.empty()) {
         release(true);
-        h.flowing = !h.data.empty();
+        h.flowing = !h.empty();
     }
 }
 
@@ -779,7 +790,9 @@ void state(ps2::state::Stream &s) {
         s.pod(g_held.flowing);
         s.pod(g_held.left);
         s.pod(g_held.eop);
+        if (s.saving()) g_held.drop_gone();
         s.vec(g_held.data);
+        if (s.loading()) g_held.gone = 0;
         s.pod(g_last_tag);
         return;
     }

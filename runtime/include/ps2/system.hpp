@@ -179,6 +179,7 @@ void start_vu_thread();
 void drain_vu_thread();
 void run_vu_thread();
 double vu_thread_idle_ms();
+unsigned long vu_thread_id();  // Windows only, 0 before the thread runs: the profiler samples it (PS2_PROFILE_THREAD=vu)
 std::uint64_t vu1_interpreted_calls();
 void post_present();
 std::uint32_t picture_frame();  // the emulation frame of the picture render_pending is presenting now
@@ -200,6 +201,10 @@ double gpu_busy_ms();
 void browser_yield();
 std::uint64_t frames_run();
 std::uint64_t primitives_drawn();
+// Refreshes so far in which the game showed a new picture: it swapped the shown buffer, or (a game with one shown buffer) drew into it.
+std::uint64_t pictures_shown();
+// EE cycles so far in which no thread of the game had work: what is left of a refresh when the game is done with its picture.
+std::uint64_t ee_idle_cycles();
 // pad 0 is the first controller port, pad 1 the second, which starts unplugged. With PS2_MULTITAP=1, pad_count() is 4 and the
 // pads fill the first port's four multitap slots; pad 1 also answers the second port's first slot.
 int pad_count();

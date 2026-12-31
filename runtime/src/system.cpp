@@ -530,6 +530,8 @@ void vblank() {
     schedule(hw::kEventVblank, now() + frame_cycles(g_frames), vblank);
 }
 
+std::uint64_t g_ee_idle = 0;  // ee_idle_cycles
+
 void idle(Cpu &c) {
     // A game that waits for a SIGNAL or FINISH interrupt from PATH1 gets it here (gif.hpp): then its handler runs before the clock moves on
     if (gif::path1_live() && gs::path1_may_interrupt() && gif::deliver_path1_live()) return;
@@ -539,7 +541,9 @@ void idle(Cpu &c) {
         return;
     }
     next = std::min(next, now() + kEeClock / 2000);
-    g_base = std::max(now(), next);
+    const std::uint64_t from = now();
+    g_base = std::max(from, next);
+    g_ee_idle += g_base - from;
     g_given = 0;
     c.budget = 0;
     run_due_events();
@@ -1265,6 +1269,7 @@ void boot(std::uint32_t entry, const std::vector<std::string> &args) {
 extern "C" {
 void *__stdcall GetCurrentThread(void);
 void *__stdcall GetCurrentProcess(void);
+unsigned long __stdcall GetCurrentThreadId();
 unsigned long __stdcall SetThreadIdealProcessor(void *, unsigned long);
 unsigned long long __stdcall SetThreadAffinityMask(void *, unsigned long long);
 int __stdcall SetThreadPriority(void *, int);
@@ -1492,12 +1497,17 @@ void drain_vu_thread() {
 std::atomic<double> g_vu_idle_ms{0.0};
 
 double vu_thread_idle_ms() { return g_vu_idle_ms.load(); }
+std::atomic<unsigned long> g_vu_thread_id{0};
+unsigned long vu_thread_id() { return g_vu_thread_id.load(); }
 std::uint64_t vu1_interpreted_calls() { return vu::interpreted_calls(); }
 
 void run_vu_thread() {
     gs::queue::role() = gs::queue::Role::Vu;
     gs::queue::Ring &in = gs::queue::vu();
     crash::enter_thread(crash::Thread::VectorUnit);
+#ifdef _WIN32
+    g_vu_thread_id = GetCurrentThreadId();
+#endif
     thread_tune(Who::Vu);
     // PS2_VU_SPIN=<microseconds>: look for new work this long before going to sleep (a sleep and a wake-up cost a system call each)
     static const long spin_us = std::atol(os::env("PS2_VU_SPIN").c_str());
@@ -1708,6 +1718,8 @@ void browser_yield() {}
 
 std::uint64_t frames_run() { return g_frames; }
 std::uint64_t primitives_drawn() { return gs::primitives_drawn(); }
+std::uint64_t pictures_shown() { return std::max(kernel::pace_pictures(), kernel::pace_copies()); }
+std::uint64_t ee_idle_cycles() { return g_ee_idle; }
 // The host's pads: two controller ports, or four slots when PS2_MULTITAP=1 (the second pair fills the first port's multitap).
 int pad_count() { return iop::sio2::multitap_enabled() ? kPads : 2; }
 // The host's pad state waits in g_pad_in until the next frame (latch_pads); only the values that change mark a port as changed.

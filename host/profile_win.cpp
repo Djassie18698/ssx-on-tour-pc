@@ -106,8 +106,12 @@ void sampler() {
 void arm() {
     if (g_armed) return;
     g_armed = true;
+    // PS2_PROFILE_THREAD=vu: the thread that runs the vector unit's programs instead
+    const char *which = std::getenv("PS2_PROFILE_THREAD");
+    if (which && std::strcmp(which, "vu") == 0 && ps2::vu_thread_id())
+        g_target = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, ps2::vu_thread_id());
     // a real handle of the calling (emulation) thread: GetCurrentThread() is only a placeholder
-    if (!DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_target,
+    if (!g_target && !DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_target,
                          THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, 0)) {
         std::fprintf(stderr, "[profile] cannot open the emulation thread (error %lu)\n", GetLastError());
         return;
