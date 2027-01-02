@@ -18,6 +18,7 @@
 
 #include "imgui.h"
 #include "IconsFontAwesome.h"
+#include "gs/shader_compiler.hpp" // ps2-native-recomp
 
 #include <bit>
 #include <fstream>
@@ -720,7 +721,7 @@ void GSDevice11::SetFeatures(IDXGIAdapter1* adapter)
 	                         D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION :
 	                         D3D10_REQ_TEXTURE2D_U_OR_V_DIMENSION;
 
-	m_conservative_depth = (m_feature_level >= D3D_FEATURE_LEVEL_11_0);
+	m_conservative_depth = (m_feature_level >= D3D_FEATURE_LEVEL_11_0) && ps2::gs::shader_compiler::knows_conservative_depth(); // ps2-native-recomp: not under Wine's own compiler
 	m_rgba16_unorm_hw_blend = IsTextureFormatHWBlendable(m_dev.get(), DXGI_FORMAT_R16G16B16A16_UNORM);
 
 	m_uav_texture = (m_feature_level >= D3D_FEATURE_LEVEL_11_0);

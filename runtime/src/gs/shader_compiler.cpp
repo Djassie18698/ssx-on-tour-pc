@@ -48,7 +48,7 @@ const Choice &choice() {
             else problem = module ? "was passed over for Wine's own (WINEDLLOVERRIDES?)" : "did not load";
         }
         if (c.shipped) std::fprintf(stderr, "[gs] %s: shaders are compiled by Microsoft's compiler, wine\\d3dcompiler_47.dll\n", system_name().c_str());
-        else std::fprintf(stderr, "[gs] %s: wine\\d3dcompiler_47.dll %s, so Wine's own compiler makes the shaders; the picture can stay black\n", system_name().c_str(), problem);
+        else std::fprintf(stderr, "[gs] %s: wine\\d3dcompiler_47.dll %s, so Wine's own compiler makes the shaders; parts of the picture can be missing\n", system_name().c_str(), problem);
         return c;
     }();
     return chosen;
@@ -70,6 +70,8 @@ std::string cache_folder(const std::string &folder) {
     if (folder.empty() || !under_wine()) return folder;
     return folder + (choice().shipped ? "/wine-ms" : "/wine-own");
 }
+
+bool knows_conservative_depth() { return !under_wine() || choice().shipped; }
 
 long compile(const void *source, std::size_t size, const char *name, const void *macros, const char *entry, const char *target, unsigned flags, void **code, void **errors) {
     const HRESULT result = choice().call(source, size, name, static_cast<const D3D_SHADER_MACRO *>(macros), nullptr, entry, target, flags, 0,

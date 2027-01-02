@@ -49,6 +49,9 @@ For Windows 10 before version 1803
 For Wine and Proton
   pcsx2/GS/Renderers/DX11/D3D.cpp   CompileShader goes through runtime/src/gs/shader_compiler.cpp, which takes the compiler that comes with a
                                     release there; on Windows it is D3DCompile as before
+  bin/resources/shaders/dx11/tfx.fx the vertex and index buffers are read with [] and not with Load, which Wine's own compiler does not have
+  pcsx2/GS/Renderers/DX11/GSDevice11.cpp, pcsx2/GS/Renderers/DX12/GSDevice12.cpp
+                                    no SV_DepthLessEqual with Wine's own compiler, which does not know it
 
 For Linux
   pcsx2/GS/GSUtil.cpp               "automatic" takes Vulkan without looking at the graphics card: the OpenGL renderer is not here

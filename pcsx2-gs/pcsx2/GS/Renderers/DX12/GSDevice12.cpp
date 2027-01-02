@@ -7,6 +7,7 @@
 #include "GS/GSUtil.h"
 #include "GS/Renderers/DX11/D3D.h"
 #include "GS/Renderers/DX12/GSDevice12.h"
+#include "gs/shader_compiler.hpp" // ps2-native-recomp
 #include "GS/Renderers/DX12/D3D12Builders.h"
 #include "GS/Renderers/DX12/D3D12ShaderCache.h"
 #include "Host.h"
@@ -3377,7 +3378,7 @@ const ID3DBlob* GSDevice12::GetTFXPixelShader(const GSHWDrawConfig::PSSelector& 
 
 	ShaderMacro sm;
 	sm.AddMacro("PIXEL_SHADER", 1);
-	sm.AddMacro("PS_HAS_CONSERVATIVE_DEPTH", 1);
+	sm.AddMacro("PS_HAS_CONSERVATIVE_DEPTH", ps2::gs::shader_compiler::knows_conservative_depth() ? 1 : 0); // ps2-native-recomp: not under Wine's own compiler
 	sm.AddMacro("PS_DEPTH_FEEDBACK_SUPPORT", 2);
 	sm.AddMacro("PS_FST", sel.fst);
 	sm.AddMacro("PS_WMS", sel.wms);

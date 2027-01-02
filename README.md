@@ -35,8 +35,8 @@ Checked with scripted runs, not yet played through by hand:
   ahead of time: the program compiles it to x86-64 in memory the first time it is used.
 - The sound driver, files, controller and memory card still run through the emulated second processor (IOP). None of
   them is PC code written for this game yet.
-- There is only a Windows program. On Linux it runs through Proton or Wine; nobody has confirmed the picture there yet (v0.2.2 brings
-  Microsoft's shader compiler along for it, after a report of sound without a picture). Only the US disc (SLUS-21278) is supported.
+- There is only a Windows program. On Linux it runs through Proton or Wine; v0.2.1 and older have sound but no
+  picture there (fixed since v0.2.2, tested with the graphics files of GE-Proton11-20 on Windows, not yet on a Linux PC). Only the US disc (SLUS-21278) is supported.
 
 ## Installing it with RecompLauncher
 

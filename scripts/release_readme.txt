@@ -12,8 +12,8 @@ The picture is 16:9: the port sets the game's Display option to Widescreen by it
 F1 opens the settings, F11 switches full screen.
 No picture, or a broken one: start with --graphics d3d11 or --graphics d3d12 (RecompLauncher: Graphics API).
 
-Linux (Proton or Wine): not tested on a Linux PC by the maker. The folder "wine" holds Microsoft's shader compiler, which is used there only;
-without RecompLauncher start with WINEDLLOVERRIDES="d3dcompiler_47=n,b". The log says on a line with "graphics:" what draws.
+Linux (Proton or Wine): tested with Proton's graphics files on Windows, not on a Linux PC. The folder "wine" holds Microsoft's shader
+compiler, which is used there only; without RecompLauncher start with WINEDLLOVERRIDES="d3dcompiler_47=n,b". The log says on a line with "graphics:" what draws.
 You need Windows 10 or 11 (64-bit), a processor with AVX2 (Intel Core from 2013, most AMD from 2015) and a graphics card
 with Direct3D 11.
 
