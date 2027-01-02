@@ -2,6 +2,7 @@
 // The functions PCSX2's graphics part calls in the rest of PCSX2, answered for our runner. Our runner has its own menus, window, video recording
 // and settings, so most of them do nothing.
 #include "gs/pcsx2/pcsx2_gs.hpp"
+#include "gs/shader_compiler.hpp"
 
 #include "Config.h"
 #include "Counters.h"
@@ -256,6 +257,10 @@ static bool open_renderer(GSRendererType type, std::uint8_t* registers)
 		GSSetVSyncMode(GSVSyncMode::Disabled, false);
 	constexpr const char* names[] = {"Immediate", "Fifo", "Mailbox"};
 	std::fprintf(stderr, "[gs] presenting with %s\n", names[static_cast<int>(g_gs_device->GetVSyncMode())]);
+#ifdef _WIN32
+	std::fprintf(stderr, "[gs] graphics: %s on %s (%s)\n", Pcsx2Config::GSOptions::GetRendererName(type), ps2::gs::shader_compiler::system_name().c_str(),
+		g_gs_device->GetName().c_str());
+#endif
 	return true;
 }
 

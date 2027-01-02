@@ -10,6 +10,10 @@ The image becomes game\disc.iso (no extra space on the same drive); saves, keys.
 The picture is 16:9: the port sets the game's Display option to Widescreen by itself. For 4:3 start with --aspect 4:3
 (RecompLauncher: Picture shape).
 F1 opens the settings, F11 switches full screen.
+No picture, or a broken one: start with --graphics d3d11 or --graphics d3d12 (RecompLauncher: Graphics API).
+
+Linux (Proton or Wine): not tested on a Linux PC by the maker. The folder "wine" holds Microsoft's shader compiler, which is used there only;
+without RecompLauncher start with WINEDLLOVERRIDES="d3dcompiler_47=n,b". The log says on a line with "graphics:" what draws.
 You need Windows 10 or 11 (64-bit), a processor with AVX2 (Intel Core from 2013, most AMD from 2015) and a graphics card
 with Direct3D 11.
 
@@ -17,6 +21,6 @@ Source and license
 This program is under the GNU GPL, version 3 (LICENSE.txt); parts of others are named in the folder licenses. It was built from
   @REPO@/tree/@COMMIT@
 with scripts/make_release.sh. The game's code in it was translated from the disc by the recompiler in that source. To build it
-yourself from your own disc image, download that source and run: bash scripts/make_release.sh v0.2.1 <your disc image>
+yourself from your own disc image, download that source and run: bash scripts/make_release.sh @VERSION@ <your disc image>
 
 This is a fan project. It is not made or approved by the owners of the game.

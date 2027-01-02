@@ -51,7 +51,10 @@
     "program": [
       "SSXOnTour.exe"
     ],
-    "opens": "game"
+    "opens": "game",
+    "env": {
+      "WINEDLLOVERRIDES": "d3dcompiler_47=n,b"
+    }
   },
   "saves": [
     "{data}/saves",
@@ -215,6 +218,33 @@
           "args": [
             "--renderer",
             "native"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "graphics",
+      "label": "Graphics API",
+      "in": "args",
+      "advanced": true,
+      "help": "What PCSX2's renderer draws with. Automatic takes Direct3D 12 on most cards. No picture, or a broken one, also on Linux: try the other one.",
+      "choices": [
+        {
+          "label": "Automatic",
+          "args": []
+        },
+        {
+          "label": "Direct3D 12",
+          "args": [
+            "--graphics",
+            "d3d12"
+          ]
+        },
+        {
+          "label": "Direct3D 11",
+          "args": [
+            "--graphics",
+            "d3d11"
           ]
         }
       ]

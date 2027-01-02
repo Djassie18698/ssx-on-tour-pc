@@ -4,7 +4,7 @@
 //                                                  keeps it as game\disc.iso (a second name for the same file where the drive can, else
 //                                                  a copy; a .chd is unpacked). No window, no questions, "progress" lines.
 //   SSXOnTour.exe <disc image>                    the same, then the game (an image dropped on the program)
-//   SSXOnTour.exe [--scale 1..6 or auto] [--renderer native or pcsx2] [--aspect 16:9 or 4:3] [--windowed or --fullscreen] [ps2run's own arguments]   the game
+//   SSXOnTour.exe [--scale 1..6 or auto] [--renderer native or pcsx2] [--graphics auto, d3d12 or d3d11] [--aspect 16:9 or 4:3] [--windowed or --fullscreen] [ps2run's own arguments]   the game
 //
 // Saves, keys.ini, logs and caches go to RECOMPLAUNCHER_DATA, or to the folder "data" next to the program without a launcher.
 // With a program file or --disc among the arguments the program is an ordinary ps2run.
@@ -216,6 +216,7 @@ bool ps2::release::begin(std::vector<std::string> &args, int &exit_code) {
         else if (a == "--game" && more) given = args[++i];
         else if (a == "--scale" && more) os::set_env("PS2_SCALE", args[++i]);
         else if (a == "--renderer" && more) os::set_env("PS2_GS", args[++i]);
+        else if (a == "--graphics" && more) os::set_env("PS2_GS_API", args[++i]);  // what PCSX2's renderer draws with
         else if (a == "--aspect" && more) wide = args[++i] != "4:3";
         else if (a == "--aniso" && more) os::set_env("PS2_ANISO", args[++i]);
         else if (a == "--windowed" || a == "--window") window = "--window";

@@ -28,6 +28,8 @@
 
 #include "fmt/format.h"
 
+#include "gs/shader_compiler.hpp" // ps2-native-recomp: under Wine the compiler that comes with the program
+
 static u32 s_next_bad_shader_id = 1;
 
 wil::com_ptr_nothrow<IDXGIFactory5> D3D::CreateFactory(bool debug)
@@ -530,8 +532,9 @@ wil::com_ptr_nothrow<ID3DBlob> D3D::CompileShader(D3D::ShaderType type, D3D::Sha
 
 	wil::com_ptr_nothrow<ID3DBlob> blob;
 	wil::com_ptr_nothrow<ID3DBlob> error_blob;
-	const HRESULT hr = D3DCompile(code.data(), code.size(), "0", macros, nullptr, entry_point, target,
-		debug ? flags_debug : flags_non_debug, 0, blob.put(), error_blob.put());
+	// ps2-native-recomp: not D3DCompile itself, which under Wine is a compiler that refuses some of these shaders
+	const HRESULT hr = ps2::gs::shader_compiler::compile(code.data(), code.size(), "0", macros, entry_point, target,
+		debug ? flags_debug : flags_non_debug, reinterpret_cast<void**>(blob.put()), reinterpret_cast<void**>(error_blob.put()));
 
 	std::string error_string;
 	if (error_blob)

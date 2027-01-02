@@ -35,13 +35,14 @@ Checked with scripted runs, not yet played through by hand:
   ahead of time: the program compiles it to x86-64 in memory the first time it is used.
 - The sound driver, files, controller and memory card still run through the emulated second processor (IOP). None of
   them is PC code written for this game yet.
-- Windows only. Only the US disc (SLUS-21278) is supported.
+- There is only a Windows program. On Linux it runs through Proton or Wine; nobody has confirmed the picture there yet (v0.2.2 brings
+  Microsoft's shader compiler along for it, after a report of sound without a picture). Only the US disc (SLUS-21278) is supported.
 
 ## Installing it with RecompLauncher
 
 The release download works with [RecompLauncher](https://recomplauncher.com): pick your own disc image of the USA version
 (SLUS-21278, `.iso` or `.chd`), press Set Up, then Play. The setup checks the image and keeps it with the game. The
-resolution, the window, the picture shape and the renderer can be set on the game's page.
+resolution, the window, the picture shape, the renderer and the graphics API can be set on the game's page.
 
 Without the launcher: unpack the zip, drop your disc image onto `SSXOnTour.exe`, and start `SSXOnTour.exe` from then on.
 Saves and settings are in the folder `data` next to it; the memory card is `data\saves\card.ps2`. You need Windows 10 or
@@ -55,7 +56,7 @@ On Windows in Git Bash, with your own disc image:
 bash scripts/port.sh ssxtour <your disc image> --native-only --no-explore --widescreen
 ```
 
-then start `Play SSX on Tour.cmd`. `bash scripts/make_release.sh v0.2.1 <your disc image>` makes the release zip.
+then start `Play SSX on Tour.cmd`. `bash scripts/make_release.sh v0.2.2 <your disc image>` makes the release zip.
 
 ## License
 

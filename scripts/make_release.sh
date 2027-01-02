@@ -31,8 +31,14 @@ cmake -S . -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release "${cxx_flags[@]}" -DP
   -DPS2_REQUIRE_SDL2=ON -DPS2_GS_PCSX2=ON -DPS2_RELEASE=ON -DPS2_RELEASE_NAME=SSXOnTour > "$build.log" || { tail -30 "$build.log"; exit 1; }
 ninja -C "$build" ${PS2_JOBS:+-j$PS2_JOBS} ps2run ps2run_dlls > "$build/ninja.log" || { tail -30 "$build/ninja.log"; exit 1; }
 
+# Microsoft's shader compiler, for Wine and Proton only (runtime/src/gs/shader_compiler.hpp): the redistributable file of the Windows SDK
+d3dcompiler="${PS2_D3DCOMPILER:-/c/Program Files (x86)/Windows Kits/10/Redist/D3D/x64/d3dcompiler_47.dll}"
+[ -f "$d3dcompiler" ] || { echo "no $d3dcompiler: install the Windows SDK, or name the file in PS2_D3DCOMPILER" >&2; exit 1; }
+
 out="dist/SSXOnTour"
-rm -rf "$out"; mkdir -p "$out/licenses"
+rm -rf "$out"; mkdir -p "$out/licenses" "$out/wine"
+cp "$d3dcompiler" "$out/wine/"
+cp licenses/d3dcompiler.txt "$out/wine/README.txt"
 cp "$build/SSXOnTour.exe" "$build/SDL2.dll" recomplauncher.json "$out/"
 cp LICENSE "$out/LICENSE.txt"
 cp NOTICE.txt LICENSE-MIT.txt "$out/licenses/"
@@ -48,7 +54,7 @@ sed -e "s|@VERSION@|$version|g" -e "s|@COMMIT@|$commit|g" -e "s|@REPO@|https://g
 
 # Only what is listed above, and no trace of the PC it was built on
 files=$(cd "$out" && find . -type f | sed 's|^\./||' | sort)
-if bad=$(grep -v -E '^(SSXOnTour\.exe|SDL2\.dll|recomplauncher\.json|README\.txt|LICENSE\.txt|licenses/[^/]+\.txt)$' <<< "$files"); then echo "not for a release: $bad" >&2; exit 1; fi
+if bad=$(grep -v -E '^(SSXOnTour\.exe|SDL2\.dll|recomplauncher\.json|README\.txt|LICENSE\.txt|wine/d3dcompiler_47\.dll|wine/README\.txt|licenses/[^/]+\.txt)$' <<< "$files"); then echo "not for a release: $bad" >&2; exit 1; fi
 here=$(cygpath -w "$PWD")
 for word in "$root" "$here" "${compiler%/}" "${USERNAME:-$(id -un)}" "$(hostname)"; do
   if bad=$(grep -r -l -a -i -F -e "$word" "$out"); then echo "a folder or name of this PC is in: $bad" >&2; exit 1; fi

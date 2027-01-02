@@ -3,6 +3,7 @@
 #include "texture_pack.hpp"
 
 #include "../gs.hpp"
+#include "../shader_compiler.hpp"
 #include "ps2/os.hpp"
 #include "ps2/video.hpp"
 
@@ -387,7 +388,7 @@ struct Bound {
 std::string g_cache;  // the folder for compiled shaders; empty: none
 bool compile(const char *entry, const char *profile, std::vector<u8> &out, const D3D_SHADER_MACRO *macros) {
     ID3DBlob *blob = nullptr, *errors = nullptr;
-    const HRESULT hr = D3DCompile(kNativeHlsl, std::strlen(kNativeHlsl), "native_shaders.hlsl", macros, nullptr, entry, profile, D3DCOMPILE_OPTIMIZATION_LEVEL3, 0, &blob, &errors);
+    const HRESULT hr = ps2::gs::shader_compiler::compile(kNativeHlsl, std::strlen(kNativeHlsl), "native_shaders.hlsl", macros, entry, profile, D3DCOMPILE_OPTIMIZATION_LEVEL3, reinterpret_cast<void **>(&blob), reinterpret_cast<void **>(&errors));
     if (FAILED(hr)) {
         std::fprintf(stderr, "[native] shader %s: %s\n", entry, errors ? static_cast<const char *>(errors->GetBufferPointer()) : "no message");
         if (errors) errors->Release();

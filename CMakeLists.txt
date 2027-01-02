@@ -164,6 +164,7 @@ else()
         runtime/src/gs/gif.cpp
         runtime/src/gs/queue.cpp
         runtime/src/gs/texture_watch.cpp
+        runtime/src/gs/shader_compiler.cpp
         runtime/src/buttons.cpp
         runtime/src/gs/raster.cpp
         runtime/src/iop/cpu.cpp

@@ -34,3 +34,6 @@ Libraries inside pcsx2-gs keep their own licenses, next to their files.
 
 Downloaded from their own release pages when you build, not part of this source: wgpu-native (MIT or Apache-2.0), SDL2 (zlib),
 Microsoft's DirectX Shader Compiler (dxcompiler.dll and dxil.dll, Microsoft's own terms: for use on your own PC) and the build tools.
+
+In the release download, not in this source: Microsoft's d3dcompiler_47.dll from the Windows SDK's redistributable files, for Wine and
+Proton only (licenses/d3dcompiler.txt).

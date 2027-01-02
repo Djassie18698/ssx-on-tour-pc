@@ -5,6 +5,7 @@
 #include "gif.hpp"
 #include "queue.hpp"
 #include "raster.hpp"
+#include "shader_compiler.hpp"
 #include "../hw.hpp"
 #include "../kernel.hpp"
 #ifdef PS2_GPU
@@ -683,6 +684,9 @@ static bool open_offered(std::uint32_t scale) {
     if (options.api.empty()) options.api = g_automatic_api.empty() ? "auto" : g_automatic_api;
     options.cache_folder = os::env("PS2_GS_CACHE");
     if (options.cache_folder.empty()) options.cache_folder = quick_folder("gs-cache");
+#ifdef _WIN32
+    options.cache_folder = shader_compiler::cache_folder(options.cache_folder);
+#endif
     if (!options.cache_folder.empty()) {
         std::error_code error;
         std::filesystem::create_directories(os::path(options.cache_folder), error);

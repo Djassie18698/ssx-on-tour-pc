@@ -46,6 +46,10 @@ For Windows 10 before version 1803
                                     VirtualAlloc2, MapViewOfFile3 and UnmapViewOfFile2 are looked up at run time (placeholder_memory.h of
                                     runtime/src/gs/pcsx2/include): imported, they kept the program from starting there
 
+For Wine and Proton
+  pcsx2/GS/Renderers/DX11/D3D.cpp   CompileShader goes through runtime/src/gs/shader_compiler.cpp, which takes the compiler that comes with a
+                                    release there; on Windows it is D3DCompile as before
+
 For Linux
   pcsx2/GS/GSUtil.cpp               "automatic" takes Vulkan without looking at the graphics card: the OpenGL renderer is not here
   pcsx2/GS/Renderers/Vulkan/VKShaderCache.cpp

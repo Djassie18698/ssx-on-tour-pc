@@ -1,0 +1,4 @@
+wine/d3dcompiler_47.dll is the Direct3D shader compiler of Microsoft Corporation, unchanged, from the folder Redist/D3D of the Windows SDK,
+which Microsoft lets programs pass on under the license terms of that SDK. Copyright (c) Microsoft Corporation. All rights reserved.
+It is not part of this project's source and not under the GNU GPL. The program loads it only under Wine and Proton, whose own
+replacement does not take every shader; on Windows it is not used, and the program runs without it.
